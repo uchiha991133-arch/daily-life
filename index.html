@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>日常记录</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #1f2328;
+      --text-sub: #656d76;
+      --text-muted: #8c959f;
+      --border: #e5e7eb;
+      --accent: #1f2328;
+      --accent-soft: #eef0f3;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 14px 96px;
+    }
+
+    .view-hidden {
+      display: none;
+    }
+
+    /* 顶部日历卡片 */
+    .today-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .today-card-top {
+      background: var(--accent);
+      color: #ffffff;
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .data-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-btn-light {
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .text-btn-light:active {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .today-card-body {
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .today-date-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .today-day-num {
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -1px;
+    }
+
+    .today-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .today-weekday {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .today-ym {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .today-lunar {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 顶部总连续打卡 */
+    .streak-box {
+      display: flex;
+      gap: 12px;
+      padding-left: 12px;
+      border-left: 1px solid var(--border);
+    }
+
+    .streak-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .streak-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .streak-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .streak-value small {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-sub);
+      margin-left: 2px;
+    }
+
+    .streak-pending {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .today-card-footer {
+      border-top: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fafafa;
+    }
+
+    .footer-link-btn {
+      background: none;
+      border: none;
+      color: var(--text-sub);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .footer-link-btn.primary {
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .footer-link-btn:active {
+      opacity: 0.7;
+    }
+
+    /* 记录列表区域 */
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .list-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .list-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-left: 6px;
+    }
+
+    .back-today-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .empty-state {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 36px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .record-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .record-time {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .record-ops {
+      display: flex;
+      gap: 10px;
+    }
+
+    .op-btn {
+      background: none;
+      border: none;
+      font-size: 12px;
+      color: var(--text-sub);
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .op-btn:hover {
+      color: var(--text);
+    }
+
+    .op-btn.delete {
+      color: var(--danger);
+    }
+
+    .record-content {
+      font-size: 14px;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 8px;
+    }
+
+    .record-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      font-size: 11px;
+      color: var(--text-sub);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* 记录卡片右下角打卡徽章 */
+    .record-badges {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #f0f1f3;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .streak-badge-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .streak-badge-btn.is-keyword {
+      color: var(--text);
+      background: var(--accent-soft);
+      border-color: var(--border);
+    }
+
+    .streak-badge-btn:active {
+      opacity: 0.7;
+    }
+
+    /* 独立日历界面 */
+    .subpage-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .back-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .back-btn:active {
+      background: var(--accent-soft);
+    }
+
+    .subpage-title {
+      font-size: 15px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cal-stats-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .cal-stats-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .cal-filter-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .cal-reset-btn {
+      background: none;
+      border: none;
+      font-size: 12px;
+      color: var(--text-sub);
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .cal-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .cal-stat-cell {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 8px 4px;
+    }
+
+    .cal-stat-num {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .cal-stat-num small {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-sub);
+      margin-left: 2px;
+    }
+
+    .cal-stat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .cal-stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* 月历视图 */
+    .calendar-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 12px;
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .calendar-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .calendar-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: var(--accent-soft);
+      border: none;
+      color: var(--text);
+      height: 28px;
+      min-width: 28px;
+      padding: 0 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .nav-btn:active {
+      background: var(--border);
+    }
+
+    .calendar-weekdays,
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      gap: 2px;
+    }
+
+    .calendar-weekdays {
+      margin-bottom: 6px;
+    }
+
+    .calendar-weekdays span {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+
+    .cal-day {
+      position: relative;
+      height: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: none;
+      color: var(--text);
+    }
+
+    .cal-day.empty {
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .cal-day.has-match {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .cal-day.is-today {
+      border-color: var(--text);
+      font-weight: 600;
+    }
+
+    .cal-day.is-selected {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .cal-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--primary);
+      margin-top: 2px;
+    }
+
+    .cal-day.is-selected .cal-dot {
+      background: #ffffff;
+    }
+
+    .cal-hint {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* 悬浮 + 按钮 */
+    .fab {
+      position: fixed;
+      bottom: 24px;
+      right: max(18px, calc(50% - 186px));
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      font-size: 28px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      z-index: 20;
+    }
+
+    .fab:active {
+      background: #000000;
+    }
+
+    /* 弹窗（半屏抽屉） */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--card);
+      width: 100%;
+      max-width: 400px;
+      border-radius: 16px 16px 0 0;
+      padding: 16px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 22px;
+      color: var(--text-sub);
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px 6px;
+    }
+
+    .editor-textarea {
+      width: 100%;
+      min-height: 110px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      resize: vertical;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .editor-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .tag-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .tag-section-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .manage-tag-btn {
+      background: none;
+      border: none;
+      font-size: 12px;
+      color: var(--primary);
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .tag-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 11px;
+      font-size: 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tag-chip.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .tag-chip.manage-mode {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .tag-chip-del {
+      font-weight: 700;
+      margin-left: 2px;
+    }
+
+    .new-tag-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .new-tag-input {
+      flex: 1;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .new-tag-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-secondary {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-cancel,
+    .btn-save {
+      flex: 1;
+      height: 40px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      background: var(--accent-soft);
+      border: none;
+      color: var(--text);
+    }
+
+    .btn-save {
+      background: var(--accent);
+      border: none;
+      color: #ffffff;
+    }
+
+    .keyword-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .keyword-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .keyword-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      font-size: 13px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .keyword-del-btn {
+      background: none;
+      border: none;
+      color: var(--text-sub);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
+    .keyword-del-btn:hover {
+      color: var(--danger);
+    }
+
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 主界面：今日卡片 + 记录列表 -->
+    <div id="mainView">
+      <section class="today-card">
+        <div class="today-card-top">
+          <span>今日日历</span>
+          <div class="data-actions">
+            <button type="button" class="text-btn-light" id="exportBtn">导出数据</button>
+            <button type="button" class="text-btn-light" id="importBtn">导入数据</button>
+            <input type="file" id="importFileInput" class="hidden-input" accept="application/json,.json">
+          </div>
+        </div>
+        <div class="today-card-body">
+          <div class="today-date-block">
+            <div class="today-day-num" id="todayDayNum">--</div>
+            <div class="today-meta">
+              <div class="today-weekday" id="todayWeekday">星期-</div>
+              <div class="today-ym" id="todayYM">----年--月</div>
+              <div class="today-lunar" id="todayLunar">农历 --</div>
+            </div>
+          </div>
+          <div class="streak-box">
+            <div class="streak-item">
+              <span class="streak-label">当前连续</span>
+              <span class="streak-value" id="currentStreakVal">0<small>天</small></span>
+              <span class="streak-pending" id="streakPendingText"></span>
+            </div>
+            <div class="streak-item">
+              <span class="streak-label">历史最长</span>
+              <span class="streak-value" id="longestStreakVal">0<small>天</small></span>
+            </div>
+          </div>
+        </div>
+        <div class="today-card-footer">
+          <button type="button" class="footer-link-btn" id="openKeywordsBtn">追踪词</button>
+          <button type="button" class="footer-link-btn primary" id="openCalendarBtn">查看日历 &gt;</button>
+        </div>
+      </section>
+
+      <section>
+        <div class="list-header">
+          <div class="list-title">
+            <span id="selectedDateLabel">今日记录</span>
+            <span class="list-count" id="recordCountLabel"></span>
+          </div>
+          <button type="button" class="back-today-btn" id="backTodayBtn" style="display:none;">回到今天</button>
+        </div>
+        <div class="record-list" id="recordList"></div>
+      </section>
+    </div>
+
+    <!-- 独立日历界面（默认隐藏） -->
+    <div id="calendarView" class="view-hidden">
+      <div class="subpage-bar">
+        <button type="button" class="back-btn" id="closeCalendarBtn">&lt; 返回</button>
+        <div class="subpage-title" id="calendarPageTitle">日历</div>
+        <button type="button" class="nav-btn" id="jumpTodayBtn">今天</button>
+      </div>
+
+      <section class="cal-stats-card">
+        <div class="cal-stats-top">
+          <span class="cal-filter-badge" id="calFilterBadge">全部</span>
+          <button type="button" class="cal-reset-btn" id="calResetFilterBtn" style="display:none;">查看全部</button>
+        </div>
+        <div class="cal-stats-grid">
+          <div class="cal-stat-cell">
+            <div class="cal-stat-num" id="calCurrentStreak">0<small>天</small></div>
+            <div class="cal-stat-sub" id="calPendingText"></div>
+            <div class="cal-stat-label">当前连续</div>
+          </div>
+          <div class="cal-stat-cell">
+            <div class="cal-stat-num" id="calLongestStreak">0<small>天</small></div>
+            <div class="cal-stat-label">历史最长</div>
+          </div>
+          <div class="cal-stat-cell">
+            <div class="cal-stat-num" id="calTotalCount">0<small>次</small></div>
+            <div class="cal-stat-sub" id="calTotalDays">共 0 天</div>
+            <div class="cal-stat-label">累计打卡</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="calendar-card">
+        <div class="calendar-header">
+          <div class="calendar-title" id="calMonthTitle">----年--月</div>
+          <div class="calendar-nav">
+            <button type="button" class="nav-btn" id="prevMonthBtn" aria-label="上个月">&lt;</button>
+            <button type="button" class="nav-btn" id="nextMonthBtn" aria-label="下个月">&gt;</button>
+          </div>
+        </div>
+        <div class="calendar-weekdays">
+          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+        <div class="cal-hint" id="calHintText">有圆点标记的日期存在记录，点击任意日期查看</div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 右下角悬浮新建按钮 -->
+  <button type="button" class="fab" id="fabAddBtn" aria-label="新建记录">+</button>
+
+  <!-- 新建 / 编辑记录弹窗 -->
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">新建记录</div>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="关闭">&times;</button>
+      </div>
+
+      <textarea
+        id="recordInput"
+        class="editor-textarea"
+        placeholder="记下此刻的事情或想法..."
+      ></textarea>
+
+      <div class="tag-section-header">
+        <span class="tag-section-label">选择标签（可多选）</span>
+        <button type="button" class="manage-tag-btn" id="toggleManageTagBtn">管理标签</button>
+      </div>
+      <div class="tag-selector" id="tagSelector"></div>
+
+      <div class="new-tag-row">
+        <input
+          type="text"
+          id="newTagInput"
+          class="new-tag-input"
+          placeholder="输入新标签名"
+          maxlength="20"
+        >
+        <button type="button" class="btn-secondary" id="addTagBtn">新增标签</button>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" id="cancelModalBtn">取消</button>
+        <button type="button" class="btn-save" id="saveRecordBtn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自定义追踪词管理弹窗 -->
+  <div class="modal-backdrop" id="keywordsModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">自定义追踪词</div>
+        <button type="button" class="modal-close" id="closeKeywordsModalBtn" aria-label="关闭">&times;</button>
+      </div>
+
+      <p class="keyword-hint">添加后，只要记录正文包含该词，就会在记录右下角自动显示连续打卡天数。</p>
+
+      <div class="keyword-list" id="keywordList"></div>
+
+      <div class="new-tag-row">
+        <input
+          type="text"
+          id="newKeywordInput"
+          class="new-tag-input"
+          placeholder="如：英语单词、跑步"
+          maxlength="20"
+        >
+        <button type="button" class="btn-secondary" id="addKeywordBtn">添加</button>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-save" id="doneKeywordsBtn">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const RECORDS_KEY = 'daily_log_records_v1';
+      const TAGS_KEY = 'daily_log_tags_v1';
+      const KEYWORDS_KEY = 'daily_log_keywords_v1';
+      const DEFAULT_TAGS = ['工作', '学习', '生活', '健康'];
+      const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+      const LUNAR_DAYS = [
+        '', '初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+        '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+        '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'
+      ];
+
+      // 日期工具（本地时间）
+      function formatDate(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatTime(date) {
+        const h = String(date.getHours()).padStart(2, '0');
+        const m = String(date.getMinutes()).padStart(2, '0');
+        return `${h}:${m}`;
+      }
+
+      function getLunarDateText(date) {
+        try {
+          const fmt = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', {
+            month: 'long',
+            day: 'numeric'
+          });
+          const parts = fmt.formatToParts(date);
+          const monthPart = parts.find(p => p.type === 'month');
+          const dayPart = parts.find(p => p.type === 'day');
+          if (!monthPart || !dayPart) return '';
+          const dayNum = parseInt(dayPart.value, 10);
+          const dayStr = LUNAR_DAYS[dayNum] || dayPart.value;
+          return `农历 ${monthPart.value}${dayStr}`;
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function addDays(dateStr, delta) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + delta);
+        return formatDate(dt);
+      }
+
+      function getTodayStr() {
+        return formatDate(new Date());
+      }
+
+      function generateId() {
+        return `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // localStorage 读写
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(RECORDS_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveRecords(list) {
+        localStorage.setItem(RECORDS_KEY, JSON.stringify(list));
+      }
+
+      function loadTags() {
+        try {
+          const raw = localStorage.getItem(TAGS_KEY);
+          if (raw === null) {
+            saveTags(DEFAULT_TAGS);
+            return [...DEFAULT_TAGS];
+          }
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [...DEFAULT_TAGS];
+        } catch (e) {
+          return [...DEFAULT_TAGS];
+        }
+      }
+
+      function saveTags(list) {
+        localStorage.setItem(TAGS_KEY, JSON.stringify(list));
+      }
+
+      function loadKeywords() {
+        try {
+          const raw = localStorage.getItem(KEYWORDS_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveKeywords(list) {
+        localStorage.setItem(KEYWORDS_KEY, JSON.stringify(list));
+      }
+
+      // 应用状态
+      let records = loadRecords();
+      let tags = loadTags();
+      let keywords = loadKeywords();
+
+      const nowInit = new Date();
+      let selectedDate = formatDate(nowInit);
+      let viewYear = nowInit.getFullYear();
+      let viewMonth = nowInit.getMonth();
+
+      // 日历页当前筛选条件：{ type: 'all' | 'tag' | 'keyword', value: '' }
+      let calendarFilter = { type: 'all', value: '' };
+
+      // 编辑器弹窗状态
+      let editingRecordId = null;
+      let draftSelectedTags = new Set();
+      let isManagingTags = false;
+
+      // DOM 引用
+      const mainView = document.getElementById('mainView');
+      const calendarView = document.getElementById('calendarView');
+      const openCalendarBtn = document.getElementById('openCalendarBtn');
+      const closeCalendarBtn = document.getElementById('closeCalendarBtn');
+      const openKeywordsBtn = document.getElementById('openKeywordsBtn');
+
+      const todayDayNum = document.getElementById('todayDayNum');
+      const todayWeekday = document.getElementById('todayWeekday');
+      const todayYM = document.getElementById('todayYM');
+      const todayLunar = document.getElementById('todayLunar');
+      const currentStreakVal = document.getElementById('currentStreakVal');
+      const streakPendingText = document.getElementById('streakPendingText');
+      const longestStreakVal = document.getElementById('longestStreakVal');
+
+      const calendarPageTitle = document.getElementById('calendarPageTitle');
+      const calFilterBadge = document.getElementById('calFilterBadge');
+      const calResetFilterBtn = document.getElementById('calResetFilterBtn');
+      const calCurrentStreak = document.getElementById('calCurrentStreak');
+      const calPendingText = document.getElementById('calPendingText');
+      const calLongestStreak = document.getElementById('calLongestStreak');
+      const calTotalCount = document.getElementById('calTotalCount');
+      const calTotalDays = document.getElementById('calTotalDays');
+      const calHintText = document.getElementById('calHintText');
+
+      const calMonthTitle = document.getElementById('calMonthTitle');
+      const calendarGrid = document.getElementById('calendarGrid');
+      const prevMonthBtn = document.getElementById('prevMonthBtn');
+      const nextMonthBtn = document.getElementById('nextMonthBtn');
+      const jumpTodayBtn = document.getElementById('jumpTodayBtn');
+
+      const selectedDateLabel = document.getElementById('selectedDateLabel');
+      const recordCountLabel = document.getElementById('recordCountLabel');
+      const backTodayBtn = document.getElementById('backTodayBtn');
+      const recordList = document.getElementById('recordList');
+
+      const fabAddBtn = document.getElementById('fabAddBtn');
+      const editorModal = document.getElementById('editorModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const cancelModalBtn = document.getElementById('cancelModalBtn');
+      const saveRecordBtn = document.getElementById('saveRecordBtn');
+      const recordInput = document.getElementById('recordInput');
+      const tagSelector = document.getElementById('tagSelector');
+      const toggleManageTagBtn = document.getElementById('toggleManageTagBtn');
+      const newTagInput = document.getElementById('newTagInput');
+      const addTagBtn = document.getElementById('addTagBtn');
+
+      const keywordsModal = document.getElementById('keywordsModal');
+      const closeKeywordsModalBtn = document.getElementById('closeKeywordsModalBtn');
+      const doneKeywordsBtn = document.getElementById('doneKeywordsBtn');
+      const keywordList = document.getElementById('keywordList');
+      const newKeywordInput = document.getElementById('newKeywordInput');
+      const addKeywordBtn = document.getElementById('addKeywordBtn');
+
+      const exportBtn = document.getElementById('exportBtn');
+      const importBtn = document.getElementById('importBtn');
+      const importFileInput = document.getElementById('importFileInput');
+
+      // 按条件筛选记录
+      function getFilteredRecords(filter) {
+        if (!filter || filter.type === 'all') {
+          return records;
+        }
+        if (filter.type === 'tag') {
+          return records.filter(r => Array.isArray(r.tags) && r.tags.includes(filter.value));
+        }
+        if (filter.type === 'keyword') {
+          return records.filter(r => typeof r.content === 'string' && r.content.includes(filter.value));
+        }
+        return records;
+      }
+
+      // 实时计算某组记录的打卡统计（当前连续、历史最长、累计次数、累计天数、日期集合）
+      function calculateStatsFor(list) {
+        const dateSet = new Set();
+        for (const r of list) {
+          if (r && typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) {
+            dateSet.add(r.date);
+          }
+        }
+
+        const todayStr = getTodayStr();
+        const yesterdayStr = addDays(todayStr, -1);
+        const hasToday = dateSet.has(todayStr);
+
+        let current = 0;
+        if (hasToday) {
+          let cursor = todayStr;
+          while (dateSet.has(cursor)) {
+            current++;
+            cursor = addDays(cursor, -1);
+          }
+        } else if (dateSet.has(yesterdayStr)) {
+          let cursor = yesterdayStr;
+          while (dateSet.has(cursor)) {
+            current++;
+            cursor = addDays(cursor, -1);
+          }
+        }
+
+        let longest = 0;
+        const sortedDates = Array.from(dateSet).sort();
+        let run = 0;
+        for (let i = 0; i < sortedDates.length; i++) {
+          if (i === 0) {
+            run = 1;
+          } else if (sortedDates[i] === addDays(sortedDates[i - 1], 1)) {
+            run++;
+          } else {
+            run = 1;
+          }
+          if (run > longest) longest = run;
+        }
+
+        return {
+          current,
+          longest,
+          totalCount: list.length,
+          totalDays: dateSet.size,
+          pendingToday: !hasToday,
+          dateSet
+        };
+      }
+
+      // 计算截至某条记录所在日期的连续打卡天数（用于卡片右下角「连续打卡第X天」）
+      function calculateStreakAsOf(filter, targetDate) {
+        const list = getFilteredRecords(filter);
+        const dateSet = new Set();
+        for (const r of list) {
+          if (r && typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) {
+            dateSet.add(r.date);
+          }
+        }
+        let streak = 0;
+        let cursor = targetDate;
+        while (dateSet.has(cursor)) {
+          streak++;
+          cursor = addDays(cursor, -1);
+        }
+        return streak;
+      }
+
+      // 界面切换
+      function showCalendarView(filter = { type: 'all', value: '' }) {
+        calendarFilter = filter;
+        const [y, m] = selectedDate.split('-').map(Number);
+        viewYear = y;
+        viewMonth = m - 1;
+        renderCalendarView();
+        mainView.classList.add('view-hidden');
+        fabAddBtn.classList.add('view-hidden');
+        calendarView.classList.remove('view-hidden');
+      }
+
+      function showMainView() {
+        calendarView.classList.add('view-hidden');
+        mainView.classList.remove('view-hidden');
+        fabAddBtn.classList.remove('view-hidden');
+      }
+
+      // 渲染顶部今日卡片
+      function renderTodayCard() {
+        const now = new Date();
+        todayDayNum.textContent = String(now.getDate()).padStart(2, '0');
+        todayWeekday.textContent = WEEKDAYS[now.getDay()];
+        todayYM.textContent = `${now.getFullYear()}年${now.getMonth() + 1}月`;
+        todayLunar.textContent = getLunarDateText(now);
+
+        const stats = calculateStatsFor(records);
+        currentStreakVal.innerHTML = `${stats.current}<small>天</small>`;
+        streakPendingText.textContent = stats.pendingToday ? '·待今日' : '';
+        longestStreakVal.innerHTML = `${stats.longest}<small>天</small>`;
+
+        openKeywordsBtn.textContent = keywords.length > 0 ? `追踪词 (${keywords.length})` : '追踪词';
+      }
+
+      // 渲染日历界面（顶部统计 + 月历网格）
+      function renderCalendarView() {
+        const filteredRecords = getFilteredRecords(calendarFilter);
+        const stats = calculateStatsFor(filteredRecords);
+
+        if (calendarFilter.type === 'all') {
+          calendarPageTitle.textContent = '日历';
+          calFilterBadge.textContent = '全部';
+          calResetFilterBtn.style.display = 'none';
+          calHintText.textContent = '有圆点标记的日期存在记录，点击任意日期查看';
+        } else if (calendarFilter.type === 'tag') {
+          calendarPageTitle.textContent = '打卡日历';
+          calFilterBadge.textContent = `#${calendarFilter.value}`;
+          calResetFilterBtn.style.display = 'inline-block';
+          calHintText.textContent = `高亮日期为「${calendarFilter.value}」的打卡日期，点击可查看当天记录`;
+        } else {
+          calendarPageTitle.textContent = '打卡日历';
+          calFilterBadge.textContent = `词:${calendarFilter.value}`;
+          calResetFilterBtn.style.display = 'inline-block';
+          calHintText.textContent = `高亮日期包含「${calendarFilter.value}」记录，点击可查看当天记录`;
+        }
+
+        calCurrentStreak.innerHTML = `${stats.current}<small>天</small>`;
+        calPendingText.textContent = stats.pendingToday ? '·待今日' : '';
+        calLongestStreak.innerHTML = `${stats.longest}<small>天</small>`;
+        calTotalCount.innerHTML = `${stats.totalCount}<small>次</small>`;
+        calTotalDays.textContent = `共 ${stats.totalDays} 天`;
+
+        // 渲染月历网格
+        calMonthTitle.textContent = `${viewYear}年${viewMonth + 1}月`;
+        const todayStr = getTodayStr();
+        const firstDayOfWeek = new Date(viewYear, viewMonth, 1).getDay();
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+        const frag = document.createDocumentFragment();
+
+        for (let i = 0; i < firstDayOfWeek; i++) {
+          const emptyCell = document.createElement('div');
+          emptyCell.className = 'cal-day empty';
+          frag.appendChild(emptyCell);
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dateStr = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const hasMatch = stats.dateSet.has(dateStr);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-day';
+          if (hasMatch && calendarFilter.type !== 'all') btn.classList.add('has-match');
+          if (dateStr === todayStr) btn.classList.add('is-today');
+          if (dateStr === selectedDate) btn.classList.add('is-selected');
+
+          const numSpan = document.createElement('span');
+          numSpan.textContent = d;
+          btn.appendChild(numSpan);
+
+          if (hasMatch) {
+            const dot = document.createElement('span');
+            dot.className = 'cal-dot';
+            btn.appendChild(dot);
+          }
+
+          btn.addEventListener('click', () => {
+            selectedDate = dateStr;
+            renderRecordList();
+            showMainView();
+          });
+
+          frag.appendChild(btn);
+        }
+
+        calendarGrid.innerHTML = '';
+        calendarGrid.appendChild(frag);
+      }
+
+      // 渲染记录列表
+      function renderRecordList() {
+        const todayStr = getTodayStr();
+        const isToday = selectedDate === todayStr;
+
+        if (isToday) {
+          selectedDateLabel.textContent = '今日记录';
+          backTodayBtn.style.display = 'none';
+        } else {
+          const [y, m, d] = selectedDate.split('-').map(Number);
+          selectedDateLabel.textContent = `${y}年${m}月${d}日 记录`;
+          backTodayBtn.style.display = 'inline-block';
+        }
+
+        const dayRecords = records
+          .filter(r => r.date === selectedDate)
+          .sort((a, b) => {
+            const ta = Number(a.timestamp) || 0;
+            const tb = Number(b.timestamp) || 0;
+            if (tb !== ta) return tb - ta;
+            return String(b.time || '').localeCompare(String(a.time || ''));
+          });
+
+        recordCountLabel.textContent = `(${dayRecords.length})`;
+
+        if (dayRecords.length === 0) {
+          recordList.innerHTML = `<div class="empty-state">${isToday ? '今天还没有记录，点击右下角「+」记一条吧' : '这一天没有记录'}</div>`;
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        for (const item of dayRecords) {
+          const card = document.createElement('article');
+          card.className = 'record-card';
+
+          const tagsHtml = Array.isArray(item.tags) && item.tags.length > 0
+            ? `<div class="record-tags">${item.tags.map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('')}</div>`
+            : '';
+
+          card.innerHTML = `
+            <div class="record-top">
+              <span class="record-time">${escapeHtml(item.time || '')}</span>
+              <div class="record-ops">
+                <button type="button" class="op-btn edit-btn">编辑</button>
+                <button type="button" class="op-btn delete del-btn">删除</button>
+              </div>
+            </div>
+            <div class="record-content">${escapeHtml(item.content || '')}</div>
+            ${tagsHtml}
+          `;
+
+          card.querySelector('.edit-btn').addEventListener('click', () => openEditorModal(item.id));
+          card.querySelector('.del-btn').addEventListener('click', () => deleteRecord(item.id));
+
+          // 收集该条记录命中的标签和追踪词，在右下角生成「连续打卡第X天」徽章
+          const badges = [];
+          if (Array.isArray(item.tags)) {
+            for (const tagName of item.tags) {
+              const streak = calculateStreakAsOf({ type: 'tag', value: tagName }, item.date);
+              if (streak > 0) {
+                badges.push({ type: 'tag', value: tagName, streak });
+              }
+            }
+          }
+          if (typeof item.content === 'string' && keywords.length > 0) {
+            for (const kw of keywords) {
+              if (kw && item.content.includes(kw)) {
+                const streak = calculateStreakAsOf({ type: 'keyword', value: kw }, item.date);
+                if (streak > 0) {
+                  badges.push({ type: 'keyword', value: kw, streak });
+                }
+              }
+            }
+          }
+
+          if (badges.length > 0) {
+            const badgesWrap = document.createElement('div');
+            badgesWrap.className = 'record-badges';
+
+            for (const b of badges) {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = b.type === 'keyword' ? 'streak-badge-btn is-keyword' : 'streak-badge-btn';
+              btn.textContent = `${b.value} · 连续打卡第${b.streak}天 ›`;
+              btn.addEventListener('click', () => {
+                showCalendarView({ type: b.type, value: b.value });
+              });
+              badgesWrap.appendChild(btn);
+            }
+
+            card.appendChild(badgesWrap);
+          }
+
+          frag.appendChild(card);
+        }
+
+        recordList.innerHTML = '';
+        recordList.appendChild(frag);
+      }
+
+      // 渲染标签选择器
+      function renderTagSelector() {
+        toggleManageTagBtn.textContent = isManagingTags ? '完成管理' : '管理标签';
+        tagSelector.innerHTML = '';
+
+        if (tags.length === 0) {
+          const hint = document.createElement('span');
+          hint.style.fontSize = '12px';
+          hint.style.color = 'var(--text-muted)';
+          hint.textContent = '暂无标签，可在下方新增';
+          tagSelector.appendChild(hint);
+          return;
+        }
+
+        for (const tag of tags) {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'tag-chip';
+
+          if (isManagingTags) {
+            chip.classList.add('manage-mode');
+            chip.innerHTML = `<span>${escapeHtml(tag)}</span><span class="tag-chip-del">&times;</span>`;
+            chip.addEventListener('click', () => deleteTag(tag));
+          } else {
+            if (draftSelectedTags.has(tag)) chip.classList.add('selected');
+            chip.textContent = tag;
+            chip.addEventListener('click', () => {
+              if (draftSelectedTags.has(tag)) {
+                draftSelectedTags.delete(tag);
+              } else {
+                draftSelectedTags.add(tag);
+              }
+              renderTagSelector();
+            });
+          }
+
+          tagSelector.appendChild(chip);
+        }
+      }
+
+      // 渲染自定义追踪词弹窗
+      function renderKeywordList() {
+        keywordList.innerHTML = '';
+        if (keywords.length === 0) {
+          const empty = document.createElement('span');
+          empty.style.fontSize = '12px';
+          empty.style.color = 'var(--text-muted)';
+          empty.textContent = '暂未设置追踪词';
+          keywordList.appendChild(empty);
+          return;
+        }
+
+        for (const kw of keywords) {
+          const pill = document.createElement('span');
+          pill.className = 'keyword-pill';
+          pill.innerHTML = `<span>${escapeHtml(kw)}</span>`;
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'keyword-del-btn';
+          delBtn.setAttribute('aria-label', `删除追踪词 ${kw}`);
+          delBtn.innerHTML = '&times;';
+          delBtn.addEventListener('click', () => {
+            keywords = keywords.filter(k => k !== kw);
+            saveKeywords(keywords);
+            renderKeywordList();
+            renderAll();
+          });
+
+          pill.appendChild(delBtn);
+          keywordList.appendChild(pill);
+        }
+      }
+
+      function addKeyword() {
+        const kw = newKeywordInput.value.trim();
+        if (!kw) return;
+        if (!keywords.includes(kw)) {
+          keywords.push(kw);
+          saveKeywords(keywords);
+        }
+        newKeywordInput.value = '';
+        renderKeywordList();
+        renderAll();
+      }
+
+      function openKeywordsModal() {
+        newKeywordInput.value = '';
+        renderKeywordList();
+        keywordsModal.classList.add('open');
+        setTimeout(() => newKeywordInput.focus(), 50);
+      }
+
+      function closeKeywordsModal() {
+        keywordsModal.classList.remove('open');
+      }
+
+      // 打开/关闭记录编辑弹窗
+      function openEditorModal(recordId = null) {
+        editingRecordId = recordId;
+        isManagingTags = false;
+        draftSelectedTags = new Set();
+        newTagInput.value = '';
+
+        if (recordId) {
+          const target = records.find(r => r.id === recordId);
+          if (!target) return;
+          modalTitle.textContent = '编辑记录';
+          recordInput.value = target.content || '';
+          if (Array.isArray(target.tags)) {
+            target.tags.forEach(t => draftSelectedTags.add(t));
+          }
+        } else {
+          modalTitle.textContent = '新建记录';
+          recordInput.value = '';
+        }
+
+        renderTagSelector();
+        editorModal.classList.add('open');
+        setTimeout(() => recordInput.focus(), 50);
+      }
+
+      function closeEditorModal() {
+        editorModal.classList.remove('open');
+        editingRecordId = null;
+        isManagingTags = false;
+      }
+
+      // 保存记录（新建时始终记录为今天当前时间，不做补签）
+      function saveRecord() {
+        const content = recordInput.value.trim();
+        if (!content) {
+          alert('请输入记录内容');
+          recordInput.focus();
+          return;
+        }
+
+        const selectedTagsArr = tags.filter(t => draftSelectedTags.has(t));
+
+        if (editingRecordId) {
+          const idx = records.findIndex(r => r.id === editingRecordId);
+          if (idx !== -1) {
+            records[idx] = {
+              ...records[idx],
+              content,
+              tags: selectedTagsArr
+            };
+          }
+        } else {
+          const now = new Date();
+          const todayStr = formatDate(now);
+          records.push({
+            id: generateId(),
+            date: todayStr,
+            time: formatTime(now),
+            timestamp: now.getTime(),
+            content,
+            tags: selectedTagsArr
+          });
+          selectedDate = todayStr;
+          viewYear = now.getFullYear();
+          viewMonth = now.getMonth();
+        }
+
+        saveRecords(records);
+        closeEditorModal();
+        renderAll();
+      }
+
+      // 删除记录
+      function deleteRecord(id) {
+        if (!confirm('确定要删除这条记录吗？')) return;
+        records = records.filter(r => r.id !== id);
+        saveRecords(records);
+        renderAll();
+      }
+
+      // 新增标签
+      function addNewTag() {
+        const name = newTagInput.value.trim();
+        if (!name) return;
+        if (tags.includes(name)) {
+          draftSelectedTags.add(name);
+          newTagInput.value = '';
+          isManagingTags = false;
+          renderTagSelector();
+          return;
+        }
+        tags.push(name);
+        saveTags(tags);
+        draftSelectedTags.add(name);
+        newTagInput.value = '';
+        isManagingTags = false;
+        renderTagSelector();
+      }
+
+      // 删除标签（仅解绑，不删除记录）
+      function deleteTag(tagName) {
+        const affectedCount = records.filter(
+          r => Array.isArray(r.tags) && r.tags.includes(tagName)
+        ).length;
+
+        if (!confirm(`此操作将影响 ${affectedCount} 条记录，是否继续？`)) return;
+
+        tags = tags.filter(t => t !== tagName);
+        saveTags(tags);
+
+        let recordsChanged = false;
+        records = records.map(r => {
+          if (Array.isArray(r.tags) && r.tags.includes(tagName)) {
+            recordsChanged = true;
+            return {
+              ...r,
+              tags: r.tags.filter(t => t !== tagName)
+            };
+          }
+          return r;
+        });
+
+        if (recordsChanged) saveRecords(records);
+
+        draftSelectedTags.delete(tagName);
+        renderTagSelector();
+        renderRecordList();
+      }
+
+      // 导出数据
+      function exportData() {
+        const payload = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          tags: tags,
+          keywords: keywords,
+          records: records
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], {
+          type: 'application/json;charset=utf-8'
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `daily-log-${getTodayStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // 导入数据（严格合并模式，绝不覆盖或删除本地独有记录）
+      function handleImportFile(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!parsed || typeof parsed !== 'object') {
+              throw new Error('JSON 格式不正确');
+            }
+
+            const importedRecords = Array.isArray(parsed.records) ? parsed.records : [];
+            const importedTags = Array.isArray(parsed.tags) ? parsed.tags : [];
+            const importedKeywords = Array.isArray(parsed.keywords) ? parsed.keywords : [];
+
+            // 合并标签
+            const tagSet = new Set(tags);
+            for (const t of importedTags) {
+              if (typeof t === 'string') {
+                const trimmed = t.trim();
+                if (trimmed && !tagSet.has(trimmed)) {
+                  tagSet.add(trimmed);
+                  tags.push(trimmed);
+                }
+              }
+            }
+
+            // 合并追踪词
+            const kwSet = new Set(keywords);
+            for (const k of importedKeywords) {
+              if (typeof k === 'string') {
+                const trimmed = k.trim();
+                if (trimmed && !kwSet.has(trimmed)) {
+                  kwSet.add(trimmed);
+                  keywords.push(trimmed);
+                }
+              }
+            }
+
+            // 合并记录
+            const localIndexMap = new Map();
+            records.forEach((r, idx) => {
+              if (r && r.id != null) localIndexMap.set(String(r.id), idx);
+            });
+
+            let addedCount = 0;
+            let updatedCount = 0;
+
+            for (const item of importedRecords) {
+              if (!item || typeof item !== 'object' || item.id == null) continue;
+              const idKey = String(item.id);
+
+              if (Array.isArray(item.tags)) {
+                for (const t of item.tags) {
+                  if (typeof t === 'string') {
+                    const trimmed = t.trim();
+                    if (trimmed && !tagSet.has(trimmed)) {
+                      tagSet.add(trimmed);
+                      tags.push(trimmed);
+                    }
+                  }
+                }
+              }
+
+              if (localIndexMap.has(idKey)) {
+                records[localIndexMap.get(idKey)] = item;
+                updatedCount++;
+              } else {
+                records.push(item);
+                localIndexMap.set(idKey, records.length - 1);
+                addedCount++;
+              }
+            }
+
+            saveTags(tags);
+            saveKeywords(keywords);
+            saveRecords(records);
+            renderAll();
+
+            alert(`导入完成：新增 ${addedCount} 条，更新 ${updatedCount} 条`);
+          } catch (err) {
+            alert('导入失败：文件格式无效，请选择正确的 JSON 备份文件。');
+          } finally {
+            importFileInput.value = '';
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      function renderAll() {
+        renderTodayCard();
+        renderRecordList();
+        if (!calendarView.classList.contains('view-hidden')) {
+          renderCalendarView();
+        }
+      }
+
+      // 事件绑定
+      openCalendarBtn.addEventListener('click', () => showCalendarView({ type: 'all', value: '' }));
+      closeCalendarBtn.addEventListener('click', showMainView);
+      calResetFilterBtn.addEventListener('click', () => {
+        calendarFilter = { type: 'all', value: '' };
+        renderCalendarView();
+      });
+
+      openKeywordsBtn.addEventListener('click', openKeywordsModal);
+      closeKeywordsModalBtn.addEventListener('click', closeKeywordsModal);
+      doneKeywordsBtn.addEventListener('click', closeKeywordsModal);
+      keywordsModal.addEventListener('click', (e) => {
+        if (e.target === keywordsModal) closeKeywordsModal();
+      });
+      addKeywordBtn.addEventListener('click', addKeyword);
+      newKeywordInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addKeyword();
+        }
+      });
+
+      prevMonthBtn.addEventListener('click', () => {
+        viewMonth--;
+        if (viewMonth < 0) {
+          viewMonth = 11;
+          viewYear--;
+        }
+        renderCalendarView();
+      });
+
+      nextMonthBtn.addEventListener('click', () => {
+        viewMonth++;
+        if (viewMonth > 11) {
+          viewMonth = 0;
+          viewYear++;
+        }
+        renderCalendarView();
+      });
+
+      function jumpToToday() {
+        const now = new Date();
+        selectedDate = formatDate(now);
+        viewYear = now.getFullYear();
+        viewMonth = now.getMonth();
+        renderAll();
+        showMainView();
+      }
+
+      jumpTodayBtn.addEventListener('click', jumpToToday);
+      backTodayBtn.addEventListener('click', jumpToToday);
+
+      fabAddBtn.addEventListener('click', () => openEditorModal(null));
+      closeModalBtn.addEventListener('click', closeEditorModal);
+      cancelModalBtn.addEventListener('click', closeEditorModal);
+      saveRecordBtn.addEventListener('click', saveRecord);
+
+      editorModal.addEventListener('click', (e) => {
+        if (e.target === editorModal) closeEditorModal();
+      });
+
+      toggleManageTagBtn.addEventListener('click', () => {
+        isManagingTags = !isManagingTags;
+        renderTagSelector();
+      });
+
+      addTagBtn.addEventListener('click', addNewTag);
+      newTagInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addNewTag();
+        }
+      });
+
+      recordInput.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          saveRecord();
+        }
+      });
+
+      exportBtn.addEventListener('click', exportData);
+      importBtn.addEventListener('click', () => importFileInput.click());
+      importFileInput.addEventListener('change', handleImportFile);
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
