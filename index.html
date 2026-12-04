@@ -1569,8 +1569,7 @@
       function closeKeywordsModal() {
         keywordsModal.classList.remove('open');
       }
-
-      // 打开/关闭记录编辑弹窗
+     // 打开/关闭记录编辑弹窗
       function openEditorModal(recordId = null) {
         editingRecordId = recordId;
         isManagingTags = false;
@@ -1586,7 +1585,8 @@
             target.tags.forEach(t => draftSelectedTags.add(t));
           }
         } else {
-          modalTitle.textContent = '新建记录';
+          const isToday = selectedDate === getTodayStr();
+          modalTitle.textContent = isToday ? '新建记录' : `补记 (${selectedDate})`;
           recordInput.value = '';
         }
 
@@ -1601,7 +1601,7 @@
         isManagingTags = false;
       }
 
-      // 保存记录（新建时始终记录为今天当前时间，不做补签）
+      // 保存记录（保存到当前选中的日期，支持在历史日期中补记）
       function saveRecord() {
         const content = recordInput.value.trim();
         if (!content) {
@@ -1623,18 +1623,16 @@
           }
         } else {
           const now = new Date();
-          const todayStr = formatDate(now);
+          const [y, m, d] = selectedDate.split('-').map(Number);
+          const recordDateObj = new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds());
           records.push({
             id: generateId(),
-            date: todayStr,
+            date: selectedDate,
             time: formatTime(now),
-            timestamp: now.getTime(),
+            timestamp: recordDateObj.getTime(),
             content,
             tags: selectedTagsArr
           });
-          selectedDate = todayStr;
-          viewYear = now.getFullYear();
-          viewMonth = now.getMonth();
         }
 
         saveRecords(records);
